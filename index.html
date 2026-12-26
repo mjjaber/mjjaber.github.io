@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket Arcade: free games to play right now</title>
+<meta name="description" content="Free games to play right now. No download, no sign-up. Tap a game and it starts, on a phone or a computer.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a2a9c">
+<link rel="preload" href="fonts/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Layout: a game portal. A slim top bar with the logo and filters, then a wall of cover-art tiles: two across on a phone, four on wide screens. */
+:root{
+  color-scheme:dark;
+  --sky:#1463ff; --deep:#0a2a9c; --night:#071a5e; --card:#ffffff; --ink:#0c1440; --sun:#ffd21f; --hot:#ff4d6d; --mint:#2fe6a0;
+  --display:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@font-face{font-family:"Lilita One";src:url(fonts/lilita-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:#fff;font:16px/1.35 var(--body);background:var(--deep);
+  background-image:radial-gradient(120% 60% at 50% 0,var(--sky) 0,rgba(20,99,255,0) 70%),linear-gradient(var(--deep),var(--night));background-repeat:no-repeat;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:1240px;margin:0 auto;padding:8px 10px 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 8px}
+h1{margin:0;font:400 25px/1 var(--display);color:var(--sun);white-space:nowrap;
+  text-shadow:0 3px 0 var(--ink),-2px 0 0 var(--ink),2px 0 0 var(--ink),0 -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink)}
+h1 span{color:#fff}
+.filters{display:none;gap:5px}
+.js .filters{display:flex}
+.filters button{font:700 13px/1 var(--body);color:#fff;background:rgba(7,26,94,.55);border:2px solid rgba(255,255,255,.35);border-radius:99px;padding:0 11px;min-height:44px;min-width:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.filters button[aria-pressed="true"]{background:var(--sun);border-color:var(--ink);color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+.filters button:focus-visible,.card a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{display:flex;min-width:0}
+.card[hidden]{display:none}
+.card a{display:flex;flex-direction:column;width:100%;min-width:0;background:var(--card);color:var(--ink);text-decoration:none;border-radius:14px;overflow:hidden;
+  box-shadow:0 4px 0 rgba(4,12,50,.55),0 10px 18px rgba(4,12,50,.35);transition:transform .1s;-webkit-tap-highlight-color:transparent}
+.card a:active{transform:scale(.96)}
+.pic{position:relative;display:block;background:var(--night)}
+.pic img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}
+.go{position:absolute;right:6px;bottom:6px;width:32px;height:32px;border-radius:50%;background:var(--hot);border:3px solid #fff;box-shadow:0 2px 0 rgba(4,12,50,.4)}
+.go::after{content:"";position:absolute;left:9.5px;top:6px;border:7px solid transparent;border-left:10px solid #fff;border-right:0}
+.info{display:flex;flex-direction:column;gap:2px;padding:6px 9px 9px;min-width:0}
+.name{font:400 17px/1.1 var(--display)}
+.line{font-size:12.5px;line-height:1.25;font-weight:500;color:#3a4270}
+.tags{position:absolute;left:6px;bottom:6px;display:flex;gap:4px}
+.t{font-size:11px;font-weight:800;line-height:1;padding:4px 7px;border-radius:99px;white-space:nowrap;color:var(--ink);box-shadow:0 0 0 2px rgba(7,16,60,.85)}
+.solo{background:var(--sun)} .multi{background:var(--mint)}
+.about{margin:26px 2px 0;font-size:14px;line-height:1.45;max-width:62ch;color:#dfe6ff}
+.about h2{margin:0 0 6px;font:400 20px/1.1 var(--display);color:var(--sun)}
+.about p{margin:0 0 8px}
+@media (hover:hover){.card a:hover{transform:translateY(-5px)}.card a:hover .go{background:var(--sun)}.card a:hover .go::after{border-left-color:var(--ink)}}
+@media (max-width:374px){h1{font-size:21px}.filters button{padding:0 8px;font-size:12px}.name{font-size:15.5px}.line{font-size:12px}}
+@media (min-width:560px){.grid{grid-template-columns:repeat(4,1fr);gap:12px}.wrap{padding:10px 16px 28px}}
+@media (min-width:560px) and (max-width:899px){.go{display:none}}
+@media (min-width:900px){.grid{gap:20px}.wrap{padding:16px 24px 40px}header{padding-bottom:18px}h1{font-size:40px}.filters button{font-size:15px;padding:0 16px}
+  .name{font-size:22px}.line{font-size:15px}.t{font-size:12.5px;padding:5px 9px}.info{padding:10px 14px 14px;gap:4px}.tags{left:10px;bottom:10px}
+  .go{width:44px;height:44px;bottom:10px;right:10px}.go::after{left:14px;top:10px;border-width:9px;border-left-width:14px}.card a{border-radius:18px}}
+@media (prefers-reduced-motion:reduce){.card a{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Pocket <span>Arcade</span></h1>
+    <div class="filters" role="group" aria-label="Show games">
+      <button type="button" data-f="" aria-pressed="true">All</button>
+      <button type="button" data-f="s" aria-pressed="false">Solo</button>
+      <button type="button" data-f="m" aria-pressed="false">Multiplayer</button>
+    </div>
+  </header>
+  <main>
+  <ul class="grid">
+    <li class="card" data-modes="sm">
+      <a href="https://mjjaber.github.io/belly-dash/" data-hero-play>
+        <span class="pic"><img src="thumbs/belly-dash.webp" alt="" width="720" height="378"><span class="tags"><span class="t solo">Solo</span><span class="t multi">Multiplayer</span></span><span class="go" aria-hidden="true"></span></span>
+        <span class="info">
+          <strong class="name">Belly Dash</strong>
+          <span class="line">Penguin racing on ice</span>
+        </span>
+      </a>
+    </li>
+    <li class="card" data-modes="m">
+      <a href="https://mjjaber.github.io/slap-island/">
+        <span class="pic"><img src="thumbs/slap-island.webp" alt="" width="720" height="378"><span class="tags"><span class="t multi">Multiplayer</span></span><span class="go" aria-hidden="true"></span></span>
+        <span class="info">
+          <strong class="name">Slap Island</strong>
+          <span class="line">Slap friends into the sea</span>
+        </span>
+      </a>
+    </li>
+    <li class="card" data-modes="sm">
+      <a href="https://mjjaber.github.io/bumper-buddies/">
+        <span class="pic"><img src="thumbs/bumper-buddies.webp" alt="" width="720" height="378"><span class="tags"><span class="t solo">Solo</span><span class="t multi">Multiplayer</span></span><span class="go" aria-hidden="true"></span></span>
+        <span class="info">
+          <strong class="name">Bumper Buddies</strong>
+          <span class="line">Bumper-car knockout</span>
+        </span>
+      </a>
+    </li>
+    <li class="card" data-modes="sm">
+      <a href="https://mjjaber.github.io/crazy-combat/">
+        <span class="pic"><img src="thumbs/crazy-combat.webp" alt="" width="720" height="378"><span class="tags"><span class="t solo">Solo</span><span class="t multi">Multiplayer</span></span><span class="go" aria-hidden="true"></span></span>
+        <span class="info">
+          <strong class="name">Crazy Combat</strong>
+          <span class="line">Cartoon one-on-one fights</span>
+        </span>
+      </a>
+    </li>
+    <li class="card" data-modes="sm">
+      <a href="https://mjjaber.github.io/Pomb-delivery/">
+        <span class="pic"><img src="thumbs/bomb-delivery.webp" alt="" width="720" height="378"><span class="tags"><span class="t solo">Solo</span><span class="t multi">Multiplayer</span></span><span class="go" aria-hidden="true"></span></span>
+        <span class="info">
+          <strong class="name">Bomb Delivery</strong>
+          <span class="line">Pass the ticking bomb</span>
+        </span>
+      </a>
+    </li>
+    <li class="card" data-modes="sm">
+      <a href="https://mjjaber.github.io/crater-clash/">
+        <span class="pic"><img src="thumbs/crater-clash.webp" alt="" width="720" height="378"><span class="tags"><span class="t solo">Solo</span><span class="t multi">Multiplayer</span></span><span class="go" aria-hidden="true"></span></span>
+        <span class="info">
+          <strong class="name">Crater Clash</strong>
+          <span class="line">Turn-based tank battles</span>
+        </span>
+      </a>
+    </li>
+    <li class="card" data-modes="s">
+      <a href="https://mjjaber.github.io/unrender/">
+        <span class="pic"><img src="thumbs/unrender.webp" alt="" width="720" height="378" loading="lazy"><span class="tags"><span class="t solo">Solo</span></span><span class="go" aria-hidden="true"></span></span>
+        <span class="info">
+          <strong class="name">Unrender</strong>
+          <span class="line">Katana action in the sky</span>
+        </span>
+      </a>
+    </li>
+    <li class="card" data-modes="s">
+      <a href="https://mjjaber.github.io/slipfold/">
+        <span class="pic"><img src="thumbs/slipfold.webp" alt="" width="720" height="378" loading="lazy"><span class="tags"><span class="t solo">Solo</span></span><span class="go" aria-hidden="true"></span></span>
+        <span class="info">
+          <strong class="name">Slipfold</strong>
+          <span class="line">Speed-run through space</span>
+        </span>
+      </a>
+    </li>
+  </ul>
+  <section class="about">
+    <h2>Free games. Tap and play.</h2>
+    <p>Tap a game and it starts. Nothing to download and no account to make.</p>
+    <p>The games are made for phones, mostly held sideways, and they play on a computer too. Your progress stays on your own device.</p>
+  </section>
+  </main>
+</div>
+<script>
+// The filter buttons show only solo or only multiplayer games. Without script every game shows.
+document.documentElement.classList.add('js');
+var buttons = document.querySelectorAll('.filters button');
+var cards = document.querySelectorAll('.card');
+buttons.forEach(function (b) {
+  b.addEventListener('click', function () {
+    var f = b.getAttribute('data-f');
+    buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+    cards.forEach(function (c) { c.hidden = !!f && c.getAttribute('data-modes').indexOf(f) < 0; });
+  });
+});
+// iOS Safari only shows a link's pressed state when a touch listener exists.
+document.addEventListener('touchstart', function () {}, { passive: true });
+</script>
+</body>
+</html>
