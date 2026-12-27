@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rest in Fruit</title>
+<meta name="claude:search" content="A 2D jungle platform game with cartoon gore, for teens and adults. Choose a red panda, pig, chicken, turtle, cat or bunny, pick fruit from the trees, stomp monsters, and avoid axes, saws, crocodiles, fire and lightning. Four worlds (jungle, snow, volcano, carnival) each end in a boss fight. Every animal has its own ability and its own silly death. In the spirit of Super Mario side-scrollers and dark slapstick cartoons. Keyboard or touch, with a no-blood setting.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#58c7cf">
+<style>
+@font-face{font-family:"Lilita One";src:url(lilita.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#3a1420;--red:#d3182b;--sun:#ffc21f;--cream:#fff6e2;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#58c7cf;color:var(--ink);font:18px/1.3 "Lilita One",system-ui,sans-serif;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.hud{position:fixed;top:calc(12px + var(--t));display:none;gap:8px;align-items:center}
+.play .hud{display:flex}
+#stats{left:calc(12px + var(--l))}#ctl{right:calc(12px + var(--r))}
+.chip{display:flex;align-items:center;gap:7px;height:46px;min-width:46px;padding:0 13px 0 8px;border:3px solid var(--ink);border-radius:23px;background:var(--cream);font-size:22px;font-variant-numeric:tabular-nums}
+.chip svg{width:28px;height:28px}
+#ctl .chip{padding:0;justify-content:center}#ctl .chip:active{transform:translateY(2px)}
+#mute .x{display:none}#mute[aria-pressed=true] .x{display:block}#mute[aria-pressed=true] .w{display:none}
+#line{position:fixed;left:50%;top:21%;width:92vw;text-align:center;font-size:clamp(38px,8vmin,76px);line-height:1;color:#fff;paint-order:stroke fill;-webkit-text-stroke:.2em var(--ink);opacity:0;transform:translateX(-50%) rotate(-3deg) scale(.4);pointer-events:none}
+#line small{display:block;font-size:.42em;color:var(--sun);margin-top:.5em}
+#line.show{opacity:1;transform:translateX(-50%) rotate(-3deg);transition:transform .35s .35s cubic-bezier(.2,1.7,.4,1),opacity .1s .35s}
+#pad,#jump{position:fixed;bottom:calc(18px + var(--b));display:none;touch-action:none;opacity:.86}
+.touch.play #pad,.touch.play #jump{display:flex}
+#pad{left:calc(16px + var(--l));width:176px;height:84px;border:4px solid var(--ink);border-radius:42px;background:var(--cream);align-items:center;justify-content:space-around;overflow:hidden}
+#pad i{flex:1;height:100%;display:grid;place-items:center}#pad svg{width:36px;height:36px;fill:var(--ink)}
+#pad[data-on="-1"] i:first-child,#pad[data-on="1"] i:last-child{background:var(--sun)}
+#jump{right:calc(18px + var(--r));width:100px;height:100px;border:4px solid var(--ink);border-radius:50%;background:var(--red);color:#fff;align-items:center;justify-content:center;font-size:22px}
+#jump.on{background:#8f0d1c}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;overflow:auto;touch-action:pan-y;padding:calc(20px + var(--t)) calc(24px + var(--r)) calc(20px + var(--b)) calc(24px + var(--l))}
+#title{align-items:flex-start;gap:clamp(10px,2.4vh,20px);padding-left:max(24px,6vw)}
+h1{font-weight:400;font-size:clamp(58px,min(13vw,23vh),150px);line-height:.86;color:#fff;paint-order:stroke fill;-webkit-text-stroke:.15em var(--ink);transform:rotate(-3deg);transform-origin:left;padding:.08em}
+h1 span{display:block}h1 .f{color:var(--sun)}
+#cast{display:flex;gap:6px;max-width:100%}#cast button{flex:0 1 64px;aspect-ratio:1;border:3px solid var(--ink);border-radius:16px;background:var(--cream);padding:0;overflow:hidden}#cast canvas{position:static;width:100%;height:100%}#cast button[aria-pressed=true]{background:var(--sun);transform:translateY(-5px);box-shadow:0 5px 0 var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+#levels{display:flex;flex-wrap:wrap;gap:6px}#levels button{min-height:44px;padding:0 13px;border:3px solid var(--ink);border-radius:13px;background:var(--cream);font-size:17px}#levels b{font-weight:400;color:var(--red)}#levels [aria-pressed=true]{background:var(--sun)}#levels :disabled{background:#cbbfae;color:#7d6c68;cursor:default}#levels :disabled b{color:inherit}
+#boss{position:fixed;top:calc(12px + var(--t));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;height:46px;padding:0 14px;border:3px solid var(--ink);border-radius:23px;background:var(--red);color:#fff;font-size:20px;white-space:nowrap}#boss i{width:19px;height:19px;border-radius:50%;background:var(--sun);border:3px solid var(--ink)}#boss i.out{background:#6d1020}
+@media(max-width:700px){#boss{top:calc(66px + var(--t))}}
+#can{color:var(--red)}
+#who{display:block;font-size:23px;color:var(--red)}
+#title p{min-width:min(21em,100%);max-width:23em;background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:9px 14px}
+.big{background:var(--red);color:#fff;border:4px solid var(--ink);border-radius:18px;font-size:30px;padding:10px 38px;box-shadow:0 6px 0 var(--ink)}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.gore{display:flex;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--cream)}
+.gore button{min-height:44px;padding:0 16px;font-size:17px}.gore button[aria-pressed=true]{background:var(--sun)}
+.gore button:focus-visible{outline-color:var(--ink);outline-offset:-5px}
+#paused,#over{align-items:center;background:rgba(58,20,32,.5)}
+.card{margin:auto;width:min(430px,100%);background:var(--cream);border:4px solid var(--ink);border-radius:24px;padding:22px;display:grid;gap:14px;justify-items:center;text-align:center}
+.card h2{font-weight:400;font-size:40px;line-height:1.05}
+dl{width:100%}dl div{display:flex;justify-content:space-between;padding:4px 6px;border-bottom:2px dashed #d9b98a;font-size:20px}dd{margin:0}
+.txt{min-height:44px;padding:0 16px;font-size:20px;text-decoration:underline}
+.keys{font-size:16px}
+@media(max-height:460px){#title{gap:9px}#title p{padding:4px 12px;font-size:16px}#who{display:inline;font-size:18px;margin-right:.5em}h1{font-size:16vh}h1 span{display:inline}h1 .f{margin-left:.25em}#cast button{flex-basis:54px}.big{font-size:24px;padding:7px 24px}.card{gap:8px;padding:12px 20px}.card h2{font-size:30px}dl{columns:2}dl div{font-size:17px;break-inside:avoid}}
+@media(max-width:760px) and (orientation:portrait){#title{justify-content:flex-start;padding-top:calc(48px + var(--t))}}
+@media(prefers-reduced-motion:reduce){#line.show{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Side-scrolling world with a cartoon animal, monsters and traps"></canvas>
+<div class="hud" id="stats">
+  <div class="chip" aria-label="Fruit"><svg viewBox="0 0 32 32"><path d="M14 9C6 9 4 17 7 23s11 7 16 1 3-15-9-15z" fill="#ffb01f" stroke="#3a1420" stroke-width="2.5"/><path d="M15 9c0-5 5-7 10-6-1 5-5 7-10 6z" fill="#58b52c" stroke="#3a1420" stroke-width="2.2"/></svg><span id="fr">0</span></div>
+  <div class="chip" aria-label="Deaths"><svg viewBox="0 0 32 32"><path d="M16 3C8 3 4 8 4 14c0 4 2 6 5 8v6h14v-6c3-2 5-4 5-8 0-6-4-11-12-11z" fill="#fff" stroke="#3a1420" stroke-width="2.5"/><circle cx="11" cy="15" r="3.3" fill="#3a1420"/><circle cx="21" cy="15" r="3.3" fill="#3a1420"/><path d="M14 23v5m4-5v5" stroke="#3a1420" stroke-width="2"/></svg><span id="de">0</span></div>
+  <div class="chip" style="padding-left:13px" aria-label="Points"><span id="pt">0</span></div>
+</div>
+<div class="hud" id="ctl">
+  <button class="chip" id="mute"><svg viewBox="0 0 32 32" fill="none" stroke="#3a1420" stroke-width="3" stroke-linecap="round"><path d="M5 12v8h5l7 6V6l-7 6z" fill="#3a1420" stroke-linejoin="round"/><path class="w" d="M22 12c2 2 2 6 0 8m4-12c4 4 4 12 0 16"/><path class="x" d="M22 12l7 8m0-8l-7 8"/></svg></button>
+  <button class="chip" id="pause" aria-label="Pause"><svg viewBox="0 0 32 32" fill="#3a1420"><rect x="8" y="7" width="6" height="18" rx="2"/><rect x="18" y="7" width="6" height="18" rx="2"/></svg></button>
+</div>
+<div id="line" aria-live="polite"></div>
+<div id="boss" hidden><span id="bn"></span><i></i><i></i><i></i></div>
+<div id="pad"><i><svg viewBox="0 0 20 20"><path d="M14 2v16L3 10z"/></svg></i><i><svg viewBox="0 0 20 20"><path d="M6 2v16l11-8z"/></svg></i></div>
+<div id="jump">Jump</div>
+
+<main class="scr" id="title">
+  <h1><span>Rest in</span><span class="f">Fruit</span></h1>
+  <div id="cast" role="group" aria-label="Choose an animal"></div>
+  <p><span id="who"></span><span id="can"></span> <span id="how"></span></p>
+  <div id="levels" role="group" aria-label="Choose a level"></div>
+  <div class="row"><button class="big" id="start">Play</button>
+  <div class="gore" role="group" aria-label="Gore"><button value="1">Cartoon blood</button><button value="0">Stuffing only</button></div></div>
+</main>
+<section class="scr" id="paused" hidden><div class="card">
+  <h2>Still alive</h2>
+  <div class="keys">Arrows or A and D to run. Space to jump, hold for higher.<br>Land on monsters, except the spiky one.</div>
+  <button class="big" id="go">Keep going</button>
+  <div class="gore" role="group" aria-label="Gore"><button value="1">Cartoon blood</button><button value="0">Stuffing only</button></div>
+  <div id="pw"></div>
+  <div><button class="txt" id="restart">Start over</button><button class="txt swap">Menu</button></div>
+</div></section>
+<section class="scr" id="over" hidden><div class="card">
+  <h2 id="oh">Home, sort of</h2>
+  <dl><div><dt>Fruit</dt><dd id="rf"></dd></div><div><dt>Deaths</dt><dd id="rd"></dd></div><div><dt>Time</dt><dd id="rt"></dd></div><div><dt>Points</dt><dd id="rs"></dd></div><div><dt>Best</dt><dd id="rb"></dd></div><div><dt>Ways to die</dt><dd id="rw"></dd></div></dl>
+  <div>Moral: <span id="moral"></span></div>
+  <button class="big" id="next">Next level</button>
+  <div><button class="txt" id="again">Play again</button><button class="txt swap">Menu</button></div>
+</div></section>
+<script type="module" src="main.js"></script>
+</body>
+</html>
